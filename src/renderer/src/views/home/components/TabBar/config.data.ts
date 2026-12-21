@@ -16,12 +16,12 @@ export const tabsList = [
     key: "movie",
   },
   {
-    label: "收藏",
-    key: "collection",
-  },
-  {
     label: "我的",
     key: "mine",
+  },
+  {
+    label: "资料库",
+    key: "collection",
   },
   {
     label: "正在播放",
