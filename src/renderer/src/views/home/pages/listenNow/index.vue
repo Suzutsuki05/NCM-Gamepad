@@ -1,28 +1,57 @@
 <script lang="ts" setup>
-import { watch, nextTick, onUnmounted } from "vue";
-import { useVerticalScroll } from "@renderer/hooks/scroll.js";
+import { onUnmounted } from "vue";
+import { usePageVerticalScroll } from "@renderer/hooks/scroll.js";
 import { useInputCallback } from "@renderer/hooks/gamepad";
 import { useDefaultInputHandlers } from "@renderer/hooks/focus";
 import { provideFocusScope } from "@renderer/core/gamepad/focus/scope";
 import focusManager from "@renderer/core/gamepad/focus/focusManager.js";
 
-import HorizontalScrollList from "../../components/HorizontalScrollList/index.vue";
+import HorizontalScrollList from "@renderer/components/HorizontalScrollList/index.vue";
 import RecommendCard from "../../components/RecommendCard/index.vue";
 import Album from "../../components/Album/index.vue";
 import { focusScopeId } from "./config.data";
 
 const { inputCallback, unsubscribe } = useInputCallback(focusScopeId);
-const { verticalScroll } = useVerticalScroll();
 const defaultInputHandlers = useDefaultInputHandlers();
 
-// 垂直滚动
-watch(
-  () => focusManager.currentFocusId.value,
-  async () => {
-    await nextTick();
-    verticalScroll();
-  },
-);
+// 根据内容在页面中的位置判断当前焦点是否位于最顶部的一排
+const isTopRowFocus = (focusId: string) => {
+  const appElement = document.getElementById("app-content");
+  const target = focusManager.focusMap.get(focusId)?.element;
+
+  if (!appElement || !target || target.getClientRects().length === 0) {
+    return false;
+  }
+
+  // 目标顶部实际距离
+  const targetContentTop =
+    target.getBoundingClientRect().top + appElement.scrollTop;
+
+  // 收集所有可见元素顶部位置
+  const visibleTargetTops = [...focusManager.focusMap.values()]
+    .filter(
+      (item) =>
+        item.scopeId === focusScopeId &&
+        item.element.getClientRects().length > 0,
+    )
+    .map(
+      (item) => item.element.getBoundingClientRect().top + appElement.scrollTop,
+    );
+
+  // 最靠近顶部的元素
+  const firstRowTop = Math.min(...visibleTargetTops);
+
+  return (
+    Number.isFinite(firstRowTop) &&
+    Math.abs(targetContentTop - firstRowTop) < 10 // 10表示容差，在10范围内的被视为同一行
+  );
+};
+
+usePageVerticalScroll({
+  scopeId: focusScopeId,
+  scrollDecisionOffset: -20,
+  isTopRowFocus,
+});
 
 inputCallback({
   ...defaultInputHandlers,

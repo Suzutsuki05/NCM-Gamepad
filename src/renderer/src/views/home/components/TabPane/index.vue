@@ -19,47 +19,47 @@ const { selectedTab } = inject("home-context") as HomeContext;
     <!-- 立即聆听 -->
     <div
       class="module"
-      v-show="selectedTab === `${tabBarFocusScopeId}-listen-now`"
+      v-if="selectedTab === `${tabBarFocusScopeId}-listen-now`"
     >
       <ListenNow />
     </div>
     <!-- 播客 -->
     <div
       class="module"
-      v-show="selectedTab === `${tabBarFocusScopeId}-podcast`"
+      v-if="selectedTab === `${tabBarFocusScopeId}-podcast`"
     >
       <Podcast />
     </div>
     <!-- 影片 -->
-    <div class="module" v-show="selectedTab === `${tabBarFocusScopeId}-movie`">
+    <div class="module" v-if="selectedTab === `${tabBarFocusScopeId}-movie`">
       <Movie />
     </div>
     <!-- 收藏 -->
     <div
       class="module"
-      v-show="selectedTab === `${tabBarFocusScopeId}-collection`"
+      v-if="selectedTab === `${tabBarFocusScopeId}-collection`"
     >
       <Collection />
     </div>
     <!-- 我的 -->
-    <div class="module" v-show="selectedTab === `${tabBarFocusScopeId}-mine`">
+    <div class="module" v-if="selectedTab === `${tabBarFocusScopeId}-mine`">
       <Mine />
     </div>
     <!-- 正在播放 -->
     <div
       class="module"
-      v-show="selectedTab === `${tabBarFocusScopeId}-playing-now`"
+      v-if="selectedTab === `${tabBarFocusScopeId}-playing-now`"
     >
       <PlayingNow />
     </div>
     <!-- 搜索 -->
-    <div class="module" v-show="selectedTab === `${tabBarFocusScopeId}-search`">
+    <div class="module" v-if="selectedTab === `${tabBarFocusScopeId}-search`">
       <Search />
     </div>
     <!-- 设置 -->
     <div
       class="module"
-      v-show="selectedTab === `${tabBarFocusScopeId}-setting`"
+      v-if="selectedTab === `${tabBarFocusScopeId}-setting`"
     >
       <Setting />
     </div>

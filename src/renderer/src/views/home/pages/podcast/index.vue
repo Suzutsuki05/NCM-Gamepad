@@ -1,29 +1,23 @@
 <script lang="ts" setup>
-import { watch, nextTick, onUnmounted } from "vue";
-import { useVerticalScroll } from "@renderer/hooks/scroll.js";
+import { onUnmounted } from "vue";
+import { usePageVerticalScroll } from "@renderer/hooks/scroll.js";
 import { useInputCallback } from "@renderer/hooks/gamepad";
 import { useDefaultInputHandlers } from "@renderer/hooks/focus";
 import { provideFocusScope } from "@renderer/core/gamepad/focus/scope";
-import focusManager from "@renderer/core/gamepad/focus/focusManager.js";
 
-import HorizontalScrollList from "../../components/HorizontalScrollList/index.vue";
+import HorizontalScrollList from "@renderer/components/HorizontalScrollList/index.vue";
 import LargeCard from "../../components/LargeCard/index.vue";
 import RecommendCard from "../../components/RecommendCard/index.vue";
 import Album from "../../components/Album/index.vue";
 import { focusScopeId } from "./config.data";
 
 const { inputCallback, unsubscribe } = useInputCallback(focusScopeId);
-const { verticalScroll } = useVerticalScroll();
 const defaultInputHandlers = useDefaultInputHandlers();
 
-// 垂直滚动
-watch(
-  () => focusManager.currentFocusId.value,
-  async () => {
-    await nextTick();
-    verticalScroll();
-  },
-);
+usePageVerticalScroll({
+  scopeId: focusScopeId,
+  scrollDecisionOffset: -20,
+});
 
 inputCallback({
   ...defaultInputHandlers,
